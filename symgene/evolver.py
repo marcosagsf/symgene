@@ -389,9 +389,8 @@ class SymGeneEvolver:
         try:
             import deap.gp as gp
             funcs = [gp.compile(gene, pop._deap_pset) for gene in ind]
-            G = np.column_stack([[f(*row) for row in X] for f in funcs])
-            if not np.all(np.isfinite(G)):
-                G = np.nan_to_num(G, nan=0.0, posinf=0.0, neginf=0.0)
+            from symgene.population import _build_gene_matrix
+            G = _build_gene_matrix(funcs, X, getattr(pop, "output_reducer", None))
             return ind._combiner.predict(G)
         except Exception:
             return None
