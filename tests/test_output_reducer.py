@@ -5,7 +5,7 @@ from symgene.metrics.regression import mse
 def test_output_reducer_applied_in_fit():
     pset = PrimitiveSet(n_inputs=2, feature_names=["A", "B"])
     pset.add_custom(lambda a, b: np.asarray(a) + np.asarray(b), 2, "vadd")
-    reducer = lambda v: float(np.sum(v))
+    reducer = lambda v: np.sum(np.asarray(v, dtype=float), axis=-1)  # reduz no eixo -1 (modo batched 3D)
     pop = Population(name="T", pset=pset, n_genes=1, pop_size=5, tree_min=1,
                      tree_max=5, height_max=3, tree_init_max=2, combiner="linear",
                      output_reducer=reducer,
@@ -21,7 +21,7 @@ from symgene import SymGeneEvolver
 def test_predict_individual_uses_reducer():
     pset = PrimitiveSet(n_inputs=2, feature_names=["A", "B"])
     pset.add_custom(lambda a, b: np.asarray(a) + np.asarray(b), 2, "vadd")
-    reducer = lambda v: float(np.sum(v))
+    reducer = lambda v: np.sum(np.asarray(v, dtype=float), axis=-1)  # reduz no eixo -1 (modo batched 3D)
     pop = Population(name="T", pset=pset, n_genes=1, pop_size=5, tree_min=1,
                      tree_max=5, height_max=3, tree_init_max=2, combiner="linear",
                      output_reducer=reducer, fitness=FitnessEvaluator(metric=mse))

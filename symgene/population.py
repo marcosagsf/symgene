@@ -26,12 +26,35 @@ def _get_combiner(name: str, **kwargs):
 
 
 def _build_gene_matrix(funcs, X, reducer=None):
-    """Monta G (n_amostras, n_genes). Com reducer, aplica-o à saída de cada gene."""
-    if reducer is None:
-        cols = [[f(*row) for row in X] for f in funcs]
+    """Monta G (n_amostras, n_genes). Com reducer, aplica-o à saída de cada gene.
+
+    Se X tem 3 dimensões (n_amostras, n_campos, n_pos) -> modo VETORIZADO: cada
+    gene é avaliado UMA vez sobre o batch inteiro (campos como arrays
+    (n_amostras, n_pos)) e o reducer reduz no último eixo -> (n_amostras,). Isso
+    evita o overhead de chamar numpy por amostra. Com X 2D, usa o modo escalar
+    por amostra (comportamento padrão, inalterado)."""
+    X = np.asarray(X)
+    if X.ndim == 3:
+        n, nf, p = X.shape
+        args = [X[:, j, :] for j in range(nf)]        # cada (n, p)
+        cols = []
+        for f in funcs:
+            out = np.asarray(f(*args), dtype=float)
+            if out.ndim == 0:                          # gene constante
+                out = np.full((n, p), float(out))
+            elif out.ndim == 1 and out.shape[0] == p:  # campo sem eixo de amostra
+                out = np.broadcast_to(out, (n, p))
+            elif out.shape != (n, p):                  # degenerado -> constante
+                out = np.full((n, p), out.reshape(-1)[0] if out.size else 0.0)
+            col = reducer(out) if reducer is not None else out.mean(axis=-1)
+            cols.append(np.asarray(col, dtype=float).ravel())
+        G = np.column_stack(cols)
     else:
-        cols = [[reducer(f(*row)) for row in X] for f in funcs]
-    G = np.column_stack(cols)
+        if reducer is None:
+            cols = [[f(*row) for row in X] for f in funcs]
+        else:
+            cols = [[reducer(f(*row)) for row in X] for f in funcs]
+        G = np.column_stack(cols)
     if not np.all(np.isfinite(G)):
         G = np.nan_to_num(G, nan=0.0, posinf=0.0, neginf=0.0)
     return G
