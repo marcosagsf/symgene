@@ -21,7 +21,7 @@ def _get_combiner(name: str, **kwargs):
     if name == "lasso":
         return LassoCombiner(**kwargs)
     if name == "linear":
-        return LinearCombiner()
+        return LinearCombiner(degree=kwargs.get("degree", 1))
     raise ValueError(f"Unknown combiner: {name}")
 
 
