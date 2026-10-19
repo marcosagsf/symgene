@@ -25,6 +25,18 @@ def _get_combiner(name: str, **kwargs):
     raise ValueError(f"Unknown combiner: {name}")
 
 
+def _build_gene_matrix(funcs, X, reducer=None):
+    """Monta G (n_amostras, n_genes). Com reducer, aplica-o à saída de cada gene."""
+    if reducer is None:
+        cols = [[f(*row) for row in X] for f in funcs]
+    else:
+        cols = [[reducer(f(*row)) for row in X] for f in funcs]
+    G = np.column_stack(cols)
+    if not np.all(np.isfinite(G)):
+        G = np.nan_to_num(G, nan=0.0, posinf=0.0, neginf=0.0)
+    return G
+
+
 if not hasattr(creator, "SGFitnessMin"):
     creator.create("SGFitnessMin", base.Fitness, weights=(-1.0,))
 if not hasattr(creator, "SGGene"):
@@ -137,6 +149,7 @@ class Population:
         schedule: dict | None = None,
         n_jobs: int = 1,
         parallel_backend: str = "threading",
+        output_reducer=None,
     ):
         self.name = name
         self.pset = pset
@@ -161,6 +174,7 @@ class Population:
         self.schedule = schedule or {}
         self.n_jobs = n_jobs
         self.parallel_backend = parallel_backend
+        self.output_reducer = output_reducer
 
         self._deap_pset: gp.PrimitiveSet | None = None
         self._toolbox: base.Toolbox | None = None
@@ -267,11 +281,7 @@ class Population:
         """
         try:
             funcs = [gp.compile(expr=gene, pset=self._deap_pset) for gene in ind]
-            G = np.column_stack([
-                [f(*row) for row in X] for f in funcs
-            ])
-            if not np.all(np.isfinite(G)):
-                G = np.nan_to_num(G, nan=0.0, posinf=0.0, neginf=0.0)
+            G = _build_gene_matrix(funcs, X, self.output_reducer)
 
             combiner = _get_combiner(self.combiner_name, **combiner_kwargs)
             combiner.fit(G, y)
