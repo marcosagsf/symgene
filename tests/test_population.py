@@ -52,6 +52,20 @@ def test_population_n_genes_1_evaluate():
     for ind in pop._population:
         assert ind.fitness.valid
 
+def test_clone_returns_new_population():
+    pop = Population(name="test", pset=make_pset(), n_genes=3, pop_size=10)
+    clone = pop.clone()
+    assert clone is not pop
+    assert clone.name == pop.name
+    assert clone.n_genes == pop.n_genes
+    # no shared _population state
+    assert not clone._population
+
+def test_clone_does_not_share_pset():
+    pop = Population(name="test", pset=make_pset(), n_genes=3, pop_size=10)
+    clone = pop.clone()
+    assert clone.pset is not pop.pset
+
 def test_population_schedule_applies():
     pop = Population(
         name="test", pset=make_pset(), n_genes=3, pop_size=10,

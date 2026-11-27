@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "symgene"
-version = "0.2.0"
+version = "0.2.2"
 description = "Multi-Gene Genetic Programming library for symbolic regression, surrogate-assisted optimization, and LLM-guided evolution"
 readme = "README.md"
 requires-python = ">=3.10"

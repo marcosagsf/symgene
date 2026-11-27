@@ -140,8 +140,10 @@ class SymGeneEvolver:
         llm_stagnation_patience: int = 20,
         llm_rescue_prob: float = 0.1,
         llm_max_retries: int = 3,
+        warm_start: bool = False,
     ):
         self.populations = populations
+        self.warm_start = warm_start
         self.n_gen = n_gen
         self.cross_population = cross_population
         self.cxpb_inter = cxpb_inter
@@ -210,12 +212,17 @@ class SymGeneEvolver:
             random.seed(self.seed)
             np.random.seed(self.seed)
 
+        # Carry over existing history when warm_start=True
+        _prior_histories: dict[str, list[dict[str, Any]]] = {}
         for pop in self.populations:
             if self.n_jobs != 1:
                 pop.n_jobs = self.n_jobs
                 pop.parallel_backend = self.parallel_backend
-            pop.initialize(seed=self.seed)
+            if not (self.warm_start and pop._population):
+                pop.initialize(seed=self.seed)
             pop.evaluate(X, y[pop.name])
+            if self.warm_start:
+                _prior_histories[pop.name] = list(pop.history)
 
         pop_histories: dict[str, list[dict[str, Any]]] = {pop.name: [] for pop in self.populations}
 
@@ -316,8 +323,12 @@ class SymGeneEvolver:
                     pass
 
         from symgene.results import SymGeneResult, PopulationResult
+        # Store combined history back onto each population for subsequent warm starts
+        for pop in self.populations:
+            combined = _prior_histories.get(pop.name, []) + pop_histories[pop.name]
+            pop.history = combined
         return SymGeneResult({
-            pop.name: PopulationResult(pop, pop_histories[pop.name], self)
+            pop.name: PopulationResult(pop, pop.history, self)
             for pop in self.populations
         })
 

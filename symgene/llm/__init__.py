@@ -9,6 +9,8 @@ __all__ = [
     "abstract_concepts",
     "evolve_concepts",
     "rescue_worst",
+    "LLMMetaOptimizer",
+    "simplify_expression",
 ]
 
 
@@ -37,4 +39,10 @@ def __getattr__(name: str) -> object:
     if name == "rescue_worst":
         from symgene.llm.rescue import rescue_worst
         return rescue_worst
+    if name == "LLMMetaOptimizer":
+        from symgene.llm.meta_optimizer import LLMMetaOptimizer
+        return LLMMetaOptimizer
+    if name == "simplify_expression":
+        from symgene.llm.simplify import simplify_expression
+        return simplify_expression
     raise AttributeError(f"module 'symgene.llm' has no attribute {name!r}")

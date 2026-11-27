@@ -360,3 +360,43 @@ class Population:
     def n_elite(self) -> int:
         """Number of elite individuals preserved each generation."""
         return max(1, int(self.elite_ratio * self.pop_size))
+
+    def clone(self) -> "Population":
+        """Return a new Population with the same configuration but no trained state.
+
+        Useful for running multiple independent experiments from the same base config.
+        Mutable objects (pset, fitness, selection, callbacks) are deep-copied to
+        avoid shared state between the clone and the original.
+
+        Returns
+        -------
+        Population
+            Fresh, un-initialized Population with identical hyperparameters.
+        """
+        import copy
+        return Population(
+            name=self.name,
+            pset=copy.deepcopy(self.pset),
+            n_genes=self.n_genes,
+            n_genes_max=self.n_genes_max,
+            pop_size=self.pop_size,
+            tree_min=self.tree_min,
+            tree_max=self.tree_max,
+            height_max=self.height_max,
+            tree_init_max=self.tree_init_max,
+            combiner=self.combiner_name,
+            ridge_alphas=list(self.ridge_alphas) if self.ridge_alphas else None,
+            regression_degree=self.regression_degree,
+            fitness=copy.deepcopy(self.fitness),
+            selection=copy.deepcopy(self.selection),
+            elite_ratio=self.elite_ratio,
+            cxpb=self.cxpb,
+            cxpb_low=self.cxpb_low,
+            mutpb=self.mutpb,
+            mutpb_low=self.mutpb_low,
+            mutation_weights=list(self.mutation_weights) if self.mutation_weights else None,
+            schedule=copy.deepcopy(self.schedule) if self.schedule else None,
+            n_jobs=self.n_jobs,
+            parallel_backend=self.parallel_backend,
+            output_reducer=self.output_reducer,
+        )

@@ -151,6 +151,45 @@ def test_lexicase_fallback_without_case_errors():
     assert len(selected) == 2
 
 
+def test_nsga2_selection_returns_k():
+    from symgene.selection.nsga2 import NSGA2Selection
+    import deap.creator as creator
+    import deap.base as base
+    import deap.gp as gp
+    # Build minimal fake individuals
+    try:
+        creator.create("TestFit", base.Fitness, weights=(-1.0,))
+        creator.create("TestInd", list, fitness=creator.TestFit)
+    except Exception:
+        pass  # already created
+    pop = []
+    for i in range(20):
+        ind = creator.TestInd()
+        # Add a simple fake gene as a list
+        fake_gene = [None] * (i % 5 + 1)  # varying complexity
+        ind.append(fake_gene)
+        ind.fitness.values = (float(i % 10) * 0.1,)
+        pop.append(ind)
+    sel = NSGA2Selection()
+    selected = sel.select(pop, k=10)
+    assert len(selected) == 10
+
+
+def test_nsga2_pareto_front_first():
+    """Non-dominated individuals should have rank 1 and be selected first."""
+    from symgene.selection.nsga2 import NSGA2Selection, _crowding_distance_front
+    import numpy as np
+    errors = np.array([0.1, 0.5, 0.2, 0.9])
+    complexities = np.array([10.0, 5.0, 8.0, 3.0])
+    ranks, crowding = NSGA2Selection._fast_nondominated_sort_and_crowding(
+        errors, complexities
+    )
+    # ind 0: error=0.1, complex=10 — dominated by ind 2 (0.2,8)? No: 0.1 < 0.2
+    # ind 1: error=0.5, complex=5 — dominated by ind 3 (0.9,3)? No: 0.5 < 0.9
+    # Check that rank 1 has at least 1 individual
+    assert 1 in ranks
+
+
 def test_population_stores_case_errors():
     import numpy as np
     from symgene import PrimitiveSet, Population

@@ -373,6 +373,108 @@ class PopulationResult:
             plot_gene_weights(weights, pop_name=self._pop.name, ax=ax)
 
     @property
+    def feature_importances_(self) -> np.ndarray | None:
+        """Feature importances based on terminal node frequency in best individual.
+
+        Counts how many times each input feature appears as a terminal node
+        across all genes of the best individual, normalized to sum to 1.
+
+        Returns
+        -------
+        np.ndarray of shape (n_features,) or None
+            Normalized importances, or None if no individual exists.
+        """
+        ind = self.best_individual_
+        if ind is None:
+            return None
+        feature_names = self._pop.pset.feature_names
+        counts = np.zeros(len(feature_names))
+        name_to_idx = {name: i for i, name in enumerate(feature_names)}
+        total = 0
+        for gene in ind:
+            for node in gene:
+                import deap.gp as gp_mod
+                if isinstance(node, gp_mod.Terminal):
+                    val = getattr(node, "value", node.name)
+                    if isinstance(val, str) and val in name_to_idx:
+                        counts[name_to_idx[val]] += 1
+                        total += 1
+        if total == 0:
+            return np.ones(len(feature_names)) / len(feature_names)
+        return counts / total
+
+    def plot_feature_importances_(self, ax: Any = None) -> None:
+        """Horizontal bar chart of feature importances.
+
+        Parameters
+        ----------
+        ax : matplotlib.axes.Axes, optional
+            Axes to draw on. Creates a new figure if None.
+        """
+        import matplotlib.pyplot as plt
+        importances = self.feature_importances_
+        if importances is None:
+            return
+        feature_names = self._pop.pset.feature_names
+        fig, ax_ = (None, ax) if ax else plt.subplots()
+        y_pos = np.arange(len(feature_names))
+        ax_.barh(y_pos, importances)
+        ax_.set_yticks(y_pos)
+        ax_.set_yticklabels(feature_names)
+        ax_.set_xlabel("Importance")
+        ax_.set_title(f"Feature Importances — {self._pop.name}")
+        if ax is None:
+            import matplotlib
+            if matplotlib.get_backend().lower() != 'agg':
+                plt.tight_layout()
+                plt.show()
+
+    def plot_evolution(self, figsize=None, title=None, log_scale=False, ax: Any = None) -> Any:
+        """Plot fitness evolution curve over generations.
+
+        Parameters
+        ----------
+        figsize : tuple, optional
+        title : str, optional
+        log_scale : bool
+            Use log scale on y-axis if True.
+        ax : matplotlib.axes.Axes, optional
+
+        Returns
+        -------
+        matplotlib.axes.Axes
+        """
+        import matplotlib.pyplot as plt
+        gens = [h["gen"] for h in self.history_]
+        train_fitness = [h["train_mse"] for h in self.history_]
+        fig, ax_ = (None, ax) if ax else plt.subplots(figsize=figsize)
+        ax_.plot(gens, train_fitness, label="train MSE")
+        has_val = any("val_r2" in h and h["val_r2"] is not None for h in self.history_)
+        if has_val:
+            val_r2 = [h.get("val_r2") for h in self.history_]
+            ax2 = ax_.twinx()
+            ax2.plot(gens, val_r2, color="orange", linestyle="--", label="val R²")
+            ax2.set_ylabel("val R²")
+            ax2.legend(loc="upper right")
+        if len(train_fitness) > 5:
+            best_gen = int(np.argmin(train_fitness))
+            if best_gen < len(gens) - 3:
+                ax_.axvline(gens[best_gen], color="red", linestyle=":", linewidth=1,
+                            label=f"best gen {gens[best_gen]}")
+        if log_scale:
+            ax_.set_yscale("log")
+        ax_.set_xlabel("Generation")
+        ax_.set_ylabel("Train MSE")
+        ax_.set_title(title or f"Evolution — {self._pop.name}")
+        ax_.legend(loc="upper right")
+        if ax is None:
+            import matplotlib
+            if matplotlib.get_backend().lower() != 'agg':
+                plt.tight_layout()
+                plt.show()
+        return ax_
+
+    @property
     def pareto_front_(self) -> list:
         hof = list(self._pop._hof)
         if not hof: return []
@@ -496,6 +598,57 @@ class SymGeneResult(dict):
         os.makedirs(path, exist_ok=True)
         with open(os.path.join(path, "result.sgr"), "wb") as f:
             pickle.dump(self, f)
+
+    def plot_pareto_all(self, X: np.ndarray, y_dict: dict, figsize=None) -> None:
+        """Plot Pareto front for all populations in a grid.
+
+        Parameters
+        ----------
+        X : np.ndarray
+        y_dict : dict mapping population name to target array
+        figsize : tuple, optional
+        """
+        import matplotlib.pyplot as plt
+        import matplotlib
+        n = len(self)
+        if n == 0:
+            return
+        fig, axes = plt.subplots(1, n, figsize=figsize or (5 * n, 4))
+        if n == 1:
+            axes = [axes]
+        for ax, (name, pop_result) in zip(axes, self.items()):
+            y = y_dict.get(name)
+            if y is not None:
+                pop_result.plot_pareto(X, y, ax=ax)
+            ax.set_title(name)
+        plt.tight_layout()
+        if matplotlib.get_backend().lower() != 'agg':
+            plt.show()
+
+    def get_solution(self, population_name: str, complexity_budget: int):
+        """Return best individual whose total node count <= complexity_budget.
+
+        Parameters
+        ----------
+        population_name : str
+        complexity_budget : int
+            Maximum total nodes across all genes.
+
+        Returns
+        -------
+        individual or None
+        """
+        pop_result = self.get(population_name)
+        if pop_result is None:
+            return None
+        hof = list(pop_result._pop._hof)
+        candidates = [
+            ind for ind in hof
+            if sum(len(g) for g in ind) <= complexity_budget
+        ]
+        if not candidates:
+            return None
+        return min(candidates, key=lambda ind: ind.fitness.values[0])
 
     @classmethod
     def load(cls, path: str) -> "SymGeneResult":

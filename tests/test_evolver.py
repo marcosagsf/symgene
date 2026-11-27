@@ -163,6 +163,16 @@ def test_evolver_predict_individual_none():
     result = evolver._predict_individual(None, make_pop(), X)
     assert result is None
 
+def test_warm_start_skips_reinit():
+    pop = make_pop()
+    evolver = SymGeneEvolver(populations=[pop], n_gen=2, seed=0, warm_start=True, verbose=0)
+    result1 = evolver.fit(X, {"p1": y})
+    history_len_after_first = len(result1["p1"].history_)
+    # Second fit should not crash and history grows
+    result2 = evolver.fit(X, {"p1": y})
+    assert hasattr(result2, 'items')
+    assert len(result2["p1"].history_) > history_len_after_first
+
 def test_evolver_migration_disabled_by_default():
     pop1 = make_pop("p1")
     pop2 = make_pop("p2")

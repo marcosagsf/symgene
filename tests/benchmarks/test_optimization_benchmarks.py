@@ -1,6 +1,9 @@
 import numpy as np
 import pytest
-from symgene.benchmarks import forrester_1d, himmelblau_2d, ackley_2d, OptimBenchmark
+from symgene.benchmarks import (
+    forrester_1d, himmelblau_2d, ackley_2d, OptimBenchmark,
+    rastrigin_2d, rosenbrock_2d, branin_2d, goldstein_price_2d,
+)
 
 
 def test_forrester_is_optimbenchmark():
@@ -80,3 +83,84 @@ def test_all_benchmarks_importable():
     assert forrester_1d is not None
     assert himmelblau_2d is not None
     assert ackley_2d is not None
+
+
+# --- Rastrigin ---
+
+def test_rastrigin_is_optimbenchmark():
+    b = rastrigin_2d()
+    assert isinstance(b, OptimBenchmark)
+    assert b.n_inputs == 2
+    assert b.name == "Rastrigin2D"
+
+
+def test_rastrigin_known_minimum():
+    b = rastrigin_2d()
+    assert abs(b.fn(b.x_opt) - b.f_opt) < 0.01
+
+
+def test_rastrigin_bounds():
+    b = rastrigin_2d()
+    assert len(b.bounds) == 2
+    assert all(lo == -5.12 and hi == 5.12 for lo, hi in b.bounds)
+
+
+# --- Rosenbrock ---
+
+def test_rosenbrock_is_optimbenchmark():
+    b = rosenbrock_2d()
+    assert isinstance(b, OptimBenchmark)
+    assert b.n_inputs == 2
+    assert b.name == "Rosenbrock2D"
+
+
+def test_rosenbrock_known_minimum():
+    b = rosenbrock_2d()
+    assert abs(b.fn(b.x_opt) - b.f_opt) < 0.01
+
+
+def test_rosenbrock_bounds():
+    b = rosenbrock_2d()
+    assert len(b.bounds) == 2
+    assert all(lo == -2.0 and hi == 2.0 for lo, hi in b.bounds)
+
+
+# --- Branin ---
+
+def test_branin_is_optimbenchmark():
+    b = branin_2d()
+    assert isinstance(b, OptimBenchmark)
+    assert b.n_inputs == 2
+    assert b.name == "Branin2D"
+
+
+def test_branin_known_minimum():
+    b = branin_2d()
+    assert abs(b.fn(b.x_opt) - b.f_opt) < 0.01
+
+
+def test_branin_bounds():
+    b = branin_2d()
+    assert len(b.bounds) == 2
+    assert b.bounds[0] == (-5.0, 10.0)
+    assert b.bounds[1] == (0.0, 15.0)
+
+
+# --- Goldstein-Price ---
+
+def test_goldstein_price_is_optimbenchmark():
+    b = goldstein_price_2d()
+    assert isinstance(b, OptimBenchmark)
+    assert b.n_inputs == 2
+    assert b.name == "GoldsteinPrice2D"
+
+
+def test_goldstein_price_known_minimum():
+    b = goldstein_price_2d()
+    assert abs(b.fn(b.x_opt) - b.f_opt) < 0.01
+
+
+def test_goldstein_price_bounds():
+    b = goldstein_price_2d()
+    assert len(b.bounds) == 2
+    assert all(lo == -2.0 and hi == 2.0 for lo, hi in b.bounds)
