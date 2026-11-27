@@ -16,4 +16,3 @@ Submodules
    symgene.callbacks.base
    symgene.callbacks.early_stopping
    symgene.callbacks.logger
-   symgene.callbacks.scheduler

@@ -13,7 +13,5 @@ Submodules
    :maxdepth: 4
 
    symgene.surrogate.base
-   symgene.surrogate.keras_surrogate
    symgene.surrogate.mggp_surrogate
    symgene.surrogate.mlp_surrogate
-   symgene.surrogate.torch_surrogate

@@ -29,12 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 **v0.3.0 — Surrogate backends**
 - `SurrogateBase` ABC in `symgene/surrogate/base.py` — unified interface (`fit`, `predict`, `optimize` with LHS pipeline)
 - `MLPSurrogate` in `symgene/surrogate/mlp_surrogate.py` — sklearn `MLPRegressor` as surrogate backend
-- `TorchSurrogate` in `symgene/surrogate/torch_surrogate.py` — any `torch.nn.Module` as surrogate (optional dependency)
-- `KerasSurrogate` in `symgene/surrogate/keras_surrogate.py` — any compiled Keras model as surrogate (optional dependency)
 - `SymGeneSurrogate` refactored to inherit from `SurrogateBase`; existing API unchanged
 
 **v0.3.1 — Polish**
-- `SymGeneClassifier` in `symgene/classifier.py` — binary classifier inheriting from `SymGeneRegressor`; adds `predict_proba()`, configurable `threshold`, optional sigmoid, accuracy-based `score()`
 - `Population.clone()` — returns a fresh copy of the population configuration with no trained state
 - `SymGeneEvolver` warm-start — `warm_start=True` parameter skips re-initialization and concatenates history across `fit()` calls
 - `save_result()` / `load_result()` convenience functions in `symgene/__init__.py`
@@ -76,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 - All LLM/generative-AI features — `symgene.llm` (client, primitive suggestion, interpretation, concept abstraction, Genetic Rescue, meta-optimizer, simplification) and `symgene.advisor` (`AIGuidedEvolver` and triggers), the `SymGeneEvolver` `llm_*` parameters, `PrimitiveSet.from_description()`, `SymGeneResult.interpret()`, and the `[llm]` optional dependency. These were out of scope for the JOSS release and are preserved on the `experimental/llm` branch (tag `pre-llm-removal`).
+- Lean-core cleanup: removed features not exercised by any example — `SymGeneClassifier`, the `TorchSurrogate` / `KerasSurrogate` backends, `LexicaseSelection`, and the `ParameterScheduler` / `ReduceOnPlateau` callbacks. The surrogate layer keeps `SymGeneSurrogate` and `MLPSurrogate`.
 
 ---
 

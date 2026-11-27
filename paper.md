@@ -102,7 +102,7 @@ enabling degree-2 interactions between genes without manually constructing produ
 terms.
 
 Selection strategies include `TournamentSelection`, `RankSelection`,
-`RouletteSelection`, `LexicaseSelection`, and `NSGA2Selection` for multi-objective
+`RouletteSelection`, and `NSGA2Selection` for multi-objective
 evolution. `NSGA2Selection` applies Pareto non-dominated sorting and crowding distance
 to simultaneously optimize prediction accuracy and expression complexity, exposing a
 `pareto_front_` of trade-off solutions from which users choose by calling
@@ -116,11 +116,10 @@ Callbacks implement an `on_generation_end` hook. Built-in callbacks include
 custom logic.
 
 Surrogate-assisted optimization pairs MGGP with `PSOOptimizer` through a unified
-`SurrogateBase` interface. Three concrete backends are provided: `SymGeneSurrogate`
-(MGGP), `MLPSurrogate` (scikit-learn MLP), and optional `TorchSurrogate` /
-`KerasSurrogate` for pre-trained neural models. All backends share the same
+`SurrogateBase` interface. Two concrete backends are provided: `SymGeneSurrogate`
+(MGGP) and `MLPSurrogate` (scikit-learn MLP). Both share the same
 LHS-sample → fit → PSO pipeline, enabling direct comparison of an interpretable
-symbolic surrogate against neural alternatives on the same optimization budget.
+symbolic surrogate against a neural alternative on the same optimization budget.
 
 Symbolic export is provided through `SymGeneResult.to_sympy()`, `to_latex()`, and
 `to_callable()`. The `to_callable()` method compiles the expression into a standalone
@@ -132,10 +131,6 @@ datasets (UCI and Penn ML Benchmarks), and multimodal optimization functions
 Goldstein-Price) is included for reproducibility. Eight worked examples and companion
 Jupyter notebooks demonstrate the main library features across regression, surrogate
 optimization, and multi-objective evolution.
-
-`SymGeneClassifier` extends MGGP to binary classification by thresholding the
-continuous model output, with an optional sigmoid transform for probability-like
-scores.
 
 # Research Impact
 

@@ -113,7 +113,6 @@ def test_evolver_stops_on_early_stopping_signal():
 
 
 from symgene.callbacks.early_stopping import EarlyStopping
-from symgene.callbacks.scheduler import ParameterScheduler, ReduceOnPlateau
 
 
 def test_early_stopping_triggers():
@@ -159,35 +158,6 @@ def test_early_stopping_resets_on_train_begin():
     assert result is None
 
 
-def test_parameter_scheduler_fires_at_gen():
-    class FakePop:
-        cxpb = 0.9
-    pop = FakePop()
-    cb = ParameterScheduler(target=pop, param="cxpb", schedule={0: 0.9, 5: 0.5, 10: 0.3})
-    cb.on_generation_end(0, {})
-    assert pop.cxpb == 0.9
-    cb.on_generation_end(4, {})
-    assert pop.cxpb == 0.9
-    cb.on_generation_end(5, {})
-    assert pop.cxpb == 0.5
-    cb.on_generation_end(10, {})
-    assert pop.cxpb == 0.3
-
-
-def test_reduce_on_plateau_fires():
-    class FakePop:
-        mutpb = 0.4
-    pop = FakePop()
-    cb = ReduceOnPlateau(
-        target=pop, param="mutpb", monitor="pop1_train_mse",
-        factor=0.5, patience=3, min_delta=1e-6,
-    )
-    cb.on_train_begin()
-    for i in range(10):
-        cb.on_generation_end(i, {"gen": i, "pop1_train_mse": 0.5})
-    assert pop.mutpb < 0.4
-
-
 def test_early_stopping_fires_before_n_gen_with_evolver():
     """EarlyStopping with large min_delta must stop the evolver before n_gen."""
     import numpy as np
@@ -212,45 +182,6 @@ def test_early_stopping_fires_before_n_gen_with_evolver():
     results = evolver.fit(X2, {"p1": y2})
 
     assert len(results["p1"].history_) < n_gen
-
-def test_reduce_on_plateau_min_value():
-    class FakePop:
-        lr = 0.1
-    pop = FakePop()
-    cb = ReduceOnPlateau(
-        target=pop, param="lr", monitor="pop1_train_mse",
-        factor=0.1, patience=1, min_value=0.01,
-    )
-    cb.on_train_begin()
-    for i in range(20):
-        cb.on_generation_end(i, {"gen": i, "pop1_train_mse": 0.5})
-    assert pop.lr >= 0.01
-
-
-def test_reduce_on_plateau_missing_monitor_returns_early():
-    class FakePop:
-        mutpb = 0.4
-    pop = FakePop()
-    cb = ReduceOnPlateau(target=pop, param="mutpb", monitor="pop1_train_mse", patience=3)
-    cb.on_train_begin()
-    cb.on_generation_end(0, {"gen": 0, "other_metric": 0.5})
-    assert pop.mutpb == 0.4
-
-
-def test_reduce_on_plateau_improvement_resets_wait():
-    class FakePop:
-        mutpb = 0.4
-    pop = FakePop()
-    cb = ReduceOnPlateau(
-        target=pop, param="mutpb", monitor="pop1_train_mse",
-        factor=0.5, patience=10, min_delta=1e-6,
-    )
-    cb.on_train_begin()
-    cb.on_generation_end(0, {"gen": 0, "pop1_train_mse": 0.5})
-    cb.on_generation_end(1, {"gen": 1, "pop1_train_mse": 0.3})
-    assert cb._best == pytest.approx(0.3)
-    assert cb._wait == 0
-
 
 def test_generation_logger_del_closes_file(tmp_path):
     cb = GenerationLogger(file=str(tmp_path / "del_test.log"))

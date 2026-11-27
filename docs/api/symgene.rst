@@ -31,7 +31,6 @@ Submodules
 .. toctree::
    :maxdepth: 4
 
-   symgene.classifier
    symgene.evolver
    symgene.fitness
    symgene.population

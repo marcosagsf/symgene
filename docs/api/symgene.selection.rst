@@ -13,7 +13,6 @@ Submodules
    :maxdepth: 4
 
    symgene.selection.gene_selection
-   symgene.selection.lexicase
    symgene.selection.nsga2
    symgene.selection.rank
    symgene.selection.roulette

@@ -4,7 +4,6 @@ from symgene.primitive_set import PrimitiveSet
 from symgene.population import Population
 from symgene.evolver import SymGeneEvolver
 from symgene.regressor import SymGeneRegressor
-from symgene.classifier import SymGeneClassifier
 from symgene.results import SymGeneResult
 
 def save_result(result: SymGeneResult, path: str) -> None:
@@ -21,7 +20,6 @@ __all__ = [
     "Population",
     "SymGeneEvolver",
     "SymGeneRegressor",
-    "SymGeneClassifier",
     "SymGeneResult",
     "FitnessEvaluator",
     "save_result",

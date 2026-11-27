@@ -18,20 +18,18 @@ ordinary least squares (optionally with a polynomial expansion of the gene outpu
 Every fitted model exports to a SymPy expression, a LaTeX string, or a standalone
 Python callable that carries no runtime dependency on SymGene.
 
-Three entry points cover different needs. `SymGeneRegressor` is a scikit-learn-style
-estimator for single-population regression; `SymGeneClassifier` extends it to binary
-classification; `SymGeneEvolver` drives several populations at once — independent or
-cooperating, each on its own target.
+Two entry points cover different needs. `SymGeneRegressor` is a scikit-learn-style
+estimator for single-population regression; `SymGeneEvolver` drives several
+populations at once — independent or cooperating, each on its own target.
 
 Around that core:
 
-- Selection by tournament, rank, roulette, lexicase, gene weight, or NSGA-II.
+- Selection by tournament, rank, roulette, gene weight, or NSGA-II.
   `NSGA2Selection` evolves a Pareto front trading prediction accuracy against
   expression complexity.
 - Surrogate-assisted optimization: fit an MGGP surrogate, then minimize it with PSO.
-  Interchangeable backends (`SymGeneSurrogate`, `MLPSurrogate`, and optional
-  `TorchSurrogate` / `KerasSurrogate`) share one LHS → fit → PSO pipeline for direct
-  comparison against neural alternatives.
+  Interchangeable backends (`SymGeneSurrogate` and `MLPSurrogate`) share one
+  LHS → fit → PSO pipeline for direct comparison against a neural alternative.
 - Custom primitives, each with an optional SymPy counterpart for exact export.
 - Callbacks for early stopping, logging, and per-generation parameter scheduling.
 - Parallel fitness evaluation across the population via `n_jobs`.
@@ -192,14 +190,13 @@ python examples/01_mggp_forrester_koza.py
 | Class / Function | Description |
 |---|---|
 | `SymGeneRegressor` | High-level sklearn-like regressor for single-population MGGP |
-| `SymGeneClassifier` | MGGP binary classifier (threshold + optional sigmoid) |
 | `SymGeneEvolver` | Low-level driver for multi-population co-evolution |
 | `Population` | Encapsulates one population: genes, operators, fitness, selection |
 | `PrimitiveSet` | Manages mathematical primitives and terminal nodes |
 | `FitnessEvaluator` | Combines a metric with optional complexity/diversity penalties |
 | `PSOOptimizer` | Particle Swarm Optimizer for black-box minimization |
 | `NSGA2Selection` | Multi-objective selection (accuracy vs. complexity Pareto front) |
-| `SymGeneSurrogate` / `MLPSurrogate` / `TorchSurrogate` / `KerasSurrogate` | Interchangeable surrogate backends behind a common `SurrogateBase` interface |
+| `SymGeneSurrogate` / `MLPSurrogate` | Interchangeable surrogate backends behind a common `SurrogateBase` interface |
 | `SymGeneResult` | Fitted model: `predict()`, `to_sympy()`, `to_latex()`, `to_callable()` |
 | `EarlyStopping` | Stop evolution when a monitored metric plateaus |
 | `GenerationLogger` | Print generation statistics at a chosen interval |
