@@ -33,10 +33,6 @@ autodoc_default_options = {
     "show-inheritance": True,
 }
 
-# Optional LLM SDKs are not installed on the docs builder; mock them so that
-# autodoc can import symgene.llm without the extras.
-autodoc_mock_imports = ["anthropic", "openai", "google"]
-
 napoleon_numpy_docstring = True
 napoleon_google_docstring = False
 

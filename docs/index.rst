@@ -2,9 +2,9 @@ SymGene
 =======
 
 **SymGene** is a Multi-Gene Genetic Programming (MGGP) library for symbolic
-regression, surrogate-assisted optimization, and LLM-guided evolution. It
-evolves interpretable closed-form expressions from data and exports them to
-SymPy, LaTeX, or a dependency-free Python callable.
+regression and surrogate-assisted optimization. It evolves interpretable
+closed-form expressions from data and exports them to SymPy, LaTeX, or a
+dependency-free Python callable.
 
 The library is built on `DEAP <https://deap.readthedocs.io/>`_ and follows
 scikit-learn conventions, so a fitted model plugs into ``cross_val_score``,

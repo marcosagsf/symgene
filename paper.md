@@ -131,16 +131,11 @@ datasets (UCI and Penn ML Benchmarks), and multimodal optimization functions
 (Forrester, Himmelblau, Ackley, Schwefel, Rastrigin, Rosenbrock, Branin,
 Goldstein-Price) is included for reproducibility. Eight worked examples and companion
 Jupyter notebooks demonstrate the main library features across regression, surrogate
-optimization, multi-objective evolution, and LLM-assisted tasks.
+optimization, and multi-objective evolution.
 
-LLM integration spans four phases: (1) primitive set suggestion from domain
-descriptions via `PrimitiveSet.from_description()`; (2) post-evolution interpretation
-of the best expression; (3) Genetic Rescue, which rehabilitates the worst individuals
-during evolution using LLM-suggested subtrees; and (4) `LLMMetaOptimizer`, an
-OPRO-style [@yang2023] loop that reads a structured Result Card after each MGGP run
-and proposes improved hyperparameters, passing the history of prior attempts to
-prevent regression. `SymGeneClassifier` extends MGGP to binary classification with a
-configurable threshold and sigmoid-transformed probabilities.
+`SymGeneClassifier` extends MGGP to binary classification by thresholding the
+continuous model output, with an optional sigmoid transform for probability-like
+scores.
 
 # Research Impact
 

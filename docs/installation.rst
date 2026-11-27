@@ -8,14 +8,6 @@ From PyPI
 
    pip install symgene
 
-LLM features (primitive selection, interpretation, Genetic Rescue) require the
-optional ``llm`` extra, which pulls in the Anthropic, OpenAI, and Google GenAI
-SDKs:
-
-.. code-block:: bash
-
-   pip install symgene[llm]
-
 From source
 -----------
 

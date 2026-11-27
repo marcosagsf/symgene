@@ -24,4 +24,4 @@ The fitted model exposes :meth:`~symgene.results.PopulationResult.to_sympy`,
 expression.
 
 For multi-population co-evolution, surrogate-assisted optimization with PSO,
-custom primitives, and LLM-assisted evolution, see :doc:`examples`.
+custom primitives, and multi-objective evolution, see :doc:`examples`.

@@ -15,12 +15,12 @@ from symgene.metrics.regression import r2, mse
 
 
 class SymGeneEvolver:
-    """Multi-population evolutionary loop with optional migration and LLM rescue.
+    """Multi-population evolutionary loop with optional island migration.
 
     Drives one or more :class:`~symgene.Population` instances through
     ``n_gen`` generations of selection, crossover, and mutation. Supports
-    island-model evolution (multiple populations with periodic migration),
-    early stopping via callbacks, and LLM-guided Genetic Rescue.
+    island-model evolution (multiple populations with periodic migration)
+    and early stopping via callbacks.
 
     Parameters
     ----------
@@ -68,27 +68,6 @@ class SymGeneEvolver:
     migration_adjacency : np.ndarray, optional
         Boolean ``(N, N)`` adjacency matrix for
         ``migration_topology="custom"`` (required in that case).
-    llm_client : LLMClient, optional
-        Configured LLM client for Genetic Rescue (Phase 3).
-    llm_context : dict, optional
-        Per-population :class:`~symgene.llm.LLMContext` objects,
-        keyed by population name.
-    llm_rescue : bool
-        Enable Genetic Rescue. Default ``False``.
-    llm_rescue_fraction : float
-        Fraction of worst individuals replaced per rescue event. Default ``0.1``.
-    llm_rescue_trigger : {"stagnation", "random", "both"}
-        Condition that triggers rescue. Default ``"stagnation"``.
-    llm_rescue_level : {"gene", "individual"}
-        Granularity of rescue substitution. Default ``"gene"``.
-    llm_stagnation_patience : int
-        Generations without improvement before stagnation rescue triggers.
-        Default ``20``.
-    llm_rescue_prob : float
-        Probability of random rescue per generation (used with
-        ``trigger="random"`` or ``"both"``). Default ``0.1``.
-    llm_max_retries : int
-        Maximum LLM retry attempts per rescue event. Default ``3``.
 
     Examples
     --------
@@ -130,16 +109,6 @@ class SymGeneEvolver:
         migration_replace: str = "worst",
         migration_hub_index: int = 0,
         migration_adjacency: Any = None,
-        # LLM Genetic Rescue
-        llm_client: Any = None,
-        llm_context: dict[str, Any] | None = None,
-        llm_rescue: bool = False,
-        llm_rescue_fraction: float = 0.1,
-        llm_rescue_trigger: str = "stagnation",
-        llm_rescue_level: str = "gene",
-        llm_stagnation_patience: int = 20,
-        llm_rescue_prob: float = 0.1,
-        llm_max_retries: int = 3,
         warm_start: bool = False,
     ):
         self.populations = populations
@@ -162,15 +131,6 @@ class SymGeneEvolver:
         self.migration_replace = migration_replace
         self.migration_hub_index = migration_hub_index
         self.migration_adjacency = migration_adjacency
-        self.llm_client = llm_client
-        self.llm_context = llm_context or {}
-        self.llm_rescue = llm_rescue
-        self.llm_rescue_fraction = llm_rescue_fraction
-        self.llm_rescue_trigger = llm_rescue_trigger
-        self.llm_rescue_level = llm_rescue_level
-        self.llm_stagnation_patience = llm_stagnation_patience
-        self.llm_rescue_prob = llm_rescue_prob
-        self.llm_max_retries = llm_max_retries
 
     def _build_logs(self, gen: int, pop_histories: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
         logs = {"gen": gen}
@@ -226,7 +186,6 @@ class SymGeneEvolver:
 
         pop_histories: dict[str, list[dict[str, Any]]] = {pop.name: [] for pop in self.populations}
 
-        _llm_disabled = False
         _stagnation_counters = {pop.name: 0 for pop in self.populations}
         _best_fitness_seen = {pop.name: float("inf") for pop in self.populations}
 
@@ -259,11 +218,6 @@ class SymGeneEvolver:
                     if self.verbose >= 2:
                         print(f"  Gen {gen}: migration ({self.migration_topology},"
                               f" size={self.migration_size})")
-
-                if self.llm_rescue and not _llm_disabled and self.llm_client:
-                    api_error = self._apply_rescue(gen, _stagnation_counters)
-                    if api_error:
-                        _llm_disabled = True
 
                 for pop in self.populations:
                     pop.evaluate(X, y[pop.name])
@@ -405,61 +359,6 @@ class SymGeneEvolver:
             return ind._combiner.predict(G)
         except Exception:
             return None
-
-    def _apply_rescue(
-        self,
-        gen: int,
-        stagnation_counters: dict,
-    ) -> bool:
-        """Run Genetic Rescue for all populations that meet the trigger condition.
-
-        Returns True if the LLM client raised an API error (disables for run).
-        """
-        from symgene.llm.rescue import rescue_worst
-
-        for pop in self.populations:
-            ctx = self.llm_context.get(pop.name)
-            if ctx is None:
-                continue
-
-            trigger = self.llm_rescue_trigger
-            should_rescue = False
-            if trigger in ("stagnation", "both"):
-                if stagnation_counters[pop.name] >= self.llm_stagnation_patience:
-                    should_rescue = True
-            if trigger in ("random", "both"):
-                if random.random() < self.llm_rescue_prob:
-                    should_rescue = True
-
-            if not should_rescue:
-                continue
-
-            try:
-                n = rescue_worst(
-                    pop,
-                    self.llm_client,
-                    ctx,
-                    rescue_fraction=self.llm_rescue_fraction,
-                    level=self.llm_rescue_level,
-                    max_retries=self.llm_max_retries,
-                )
-                if n > 0 and self.verbose >= 1:
-                    print(
-                        f"  Gen {gen}: Genetic Rescue — {n} individual(s) rescued"
-                        f" in '{pop.name}'"
-                    )
-                if trigger in ("stagnation", "both"):
-                    stagnation_counters[pop.name] = 0
-            except Exception as exc:
-                print(
-                    f"\n[SymGene LLM] WARNING: API error in Genetic Rescue"
-                    f" (gen {gen}, pop '{pop.name}'): {exc}\n"
-                    f"  Genetic Rescue disabled for this run."
-                    f" Evolution continues normally.\n"
-                )
-                return True  # signal: disable LLM
-
-        return False  # LLM still active
 
     def _save_checkpoint(self, gen: int) -> None:
         """Serialize the full evolver state to ``checkpoint_dir/gen_NNNN.sgk``."""

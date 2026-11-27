@@ -13,12 +13,10 @@ Subpackages
 .. toctree::
    :maxdepth: 4
 
-   symgene.advisor
    symgene.benchmarks
    symgene.callbacks
    symgene.combiners
    symgene.io
-   symgene.llm
    symgene.metrics
    symgene.operators
    symgene.optimization

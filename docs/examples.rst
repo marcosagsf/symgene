@@ -2,9 +2,9 @@ Examples
 ========
 
 The ``examples/`` directory contains eight self-contained scripts covering the
-main use cases, from basic symbolic regression to the full LLM-assisted
-pipeline. Companion Jupyter notebooks with figures and full execution output
-live under ``notebooks/``.
+main use cases, from basic symbolic regression to surrogate-assisted and
+multi-objective optimization. Companion Jupyter notebooks with figures and full
+execution output live under ``notebooks/``.
 
 Run any script after installation:
 
@@ -34,15 +34,15 @@ Run any script after installation:
    * - `05_schwefel_custom_pset.py <https://github.com/marcosagsf/symgene/blob/main/examples/05_schwefel_custom_pset.py>`_
      - Schwefel 2D
      - Custom primitives with ``sympy_fn``, ``to_latex()``, ``to_callable()``
-   * - `06_llm_primitive_selection.py <https://github.com/marcosagsf/symgene/blob/main/examples/06_llm_primitive_selection.py>`_
-     - Nguyen-10
-     - ``PrimitiveSet.from_description()`` *(requires* ``[llm]`` *)*
-   * - `07_llm_interpret_and_concepts.py <https://github.com/marcosagsf/symgene/blob/main/examples/07_llm_interpret_and_concepts.py>`_
-     - Forrester 1D
-     - ``LLMContext``, concept library, expression interpretation *(requires* ``[llm]`` *)*
-   * - `08_llm_genetic_rescue.py <https://github.com/marcosagsf/symgene/blob/main/examples/08_llm_genetic_rescue.py>`_
-     - Dittus-Boelter heat transfer
-     - Full LLM pipeline: primitive selection + Genetic Rescue + interpretation *(requires* ``[llm]`` *)*
+   * - `09_tabular_benchmarks.py <https://github.com/marcosagsf/symgene/blob/main/examples/09_tabular_benchmarks.py>`_
+     - UCI / PMLB tabular
+     - ``TabularBenchmark``, real-data regression
+   * - `10_multiobjective_mggp.py <https://github.com/marcosagsf/symgene/blob/main/examples/10_multiobjective_mggp.py>`_
+     - Nguyen-7
+     - ``NSGA2Selection``, accuracy vs. complexity Pareto front
+   * - `11_surrogate_comparison.py <https://github.com/marcosagsf/symgene/blob/main/examples/11_surrogate_comparison.py>`_
+     - Ackley 2D
+     - ``SymGeneSurrogate`` vs. ``MLPSurrogate`` on the same PSO budget
 
 The notebooks are browsable directly on GitHub:
 `notebooks/ <https://github.com/marcosagsf/symgene/tree/main/notebooks>`_.
