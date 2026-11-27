@@ -102,29 +102,45 @@ enabling degree-2 interactions between genes without manually constructing produ
 terms.
 
 Selection strategies include `TournamentSelection`, `RankSelection`,
-`RouletteSelection`, and `LexicaseSelection`. Fitness is computed by
-`FitnessEvaluator`, which combines a base regression metric with optional penalties
-for tree complexity and missing input variables. Adaptive parameter scheduling is
-defined through generation-indexed checkpoints, with the evolver applying linear
-interpolation between them.
+`RouletteSelection`, `LexicaseSelection`, and `NSGA2Selection` for multi-objective
+evolution. `NSGA2Selection` applies Pareto non-dominated sorting and crowding distance
+to simultaneously optimize prediction accuracy and expression complexity, exposing a
+`pareto_front_` of trade-off solutions from which users choose by calling
+`get_solution(complexity_budget)`. Fitness is computed by `FitnessEvaluator`, which
+combines a base regression metric with optional penalties for tree complexity and
+missing input variables. Adaptive parameter scheduling is defined through
+generation-indexed checkpoints, with the evolver applying linear interpolation between them.
 
 Callbacks implement an `on_generation_end` hook. Built-in callbacks include
 `EarlyStopping` and `GenerationLogger`. Users subclass `Callback` to implement
 custom logic.
 
-Surrogate-assisted optimization pairs MGGP with `PSOOptimizer`. MGGP learns an
-analytical surrogate on Latin Hypercube Sampled data; PSO then minimizes the surrogate
-callable. This workflow reduces the number of true objective evaluations required for
-black-box optimization.
+Surrogate-assisted optimization pairs MGGP with `PSOOptimizer` through a unified
+`SurrogateBase` interface. Three concrete backends are provided: `SymGeneSurrogate`
+(MGGP), `MLPSurrogate` (scikit-learn MLP), and optional `TorchSurrogate` /
+`KerasSurrogate` for pre-trained neural models. All backends share the same
+LHS-sample → fit → PSO pipeline, enabling direct comparison of an interpretable
+symbolic surrogate against neural alternatives on the same optimization budget.
 
 Symbolic export is provided through `SymGeneResult.to_sympy()`, `to_latex()`, and
 `to_callable()`. The `to_callable()` method compiles the expression into a standalone
 Python function with no SymGene dependency.
 
-A benchmark suite covering Koza [@koza1992], Nguyen, and multimodal optimization
-functions (Forrester, Himmelblau, Ackley, Schwefel) is included for reproducibility.
-Eight worked examples and companion Jupyter notebooks demonstrate the main library
-features across regression, surrogate optimization, and LLM-assisted tasks.
+A benchmark suite covering Koza [@koza1992], Nguyen, Feynman [@udrescu2020], tabular
+datasets (UCI and Penn ML Benchmarks), and multimodal optimization functions
+(Forrester, Himmelblau, Ackley, Schwefel, Rastrigin, Rosenbrock, Branin,
+Goldstein-Price) is included for reproducibility. Eight worked examples and companion
+Jupyter notebooks demonstrate the main library features across regression, surrogate
+optimization, multi-objective evolution, and LLM-assisted tasks.
+
+LLM integration spans four phases: (1) primitive set suggestion from domain
+descriptions via `PrimitiveSet.from_description()`; (2) post-evolution interpretation
+of the best expression; (3) Genetic Rescue, which rehabilitates the worst individuals
+during evolution using LLM-suggested subtrees; and (4) `LLMMetaOptimizer`, an
+OPRO-style [@yang2023] loop that reads a structured Result Card after each MGGP run
+and proposes improved hyperparameters, passing the history of prior attempts to
+prevent regression. `SymGeneClassifier` extends MGGP to binary classification with a
+configurable threshold and sigmoid-transformed probabilities.
 
 # Research Impact
 

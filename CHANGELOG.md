@@ -9,6 +9,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+**v0.2.0 — Results enhancements**
+- `PopulationResult.feature_importances_` — normalized feature importance based on terminal node frequency across all genes of the best individual
+- `PopulationResult.plot_feature_importances_()` — horizontal bar chart of feature importances
+- `PopulationResult.plot_evolution()` — evolution curve (train MSE over generations) with optional val R² overlay, log scale, and early-stopping marker; returns axes for external customization
+
+**v0.2.0 — Benchmarks**
+- `rastrigin_2d()`, `rosenbrock_2d()`, `branin_2d()`, `goldstein_price_2d()` — four new analytic optimization benchmarks in `symgene/benchmarks/optimization.py`
+
+**v0.2.1 — Tabular benchmarks**
+- `symgene/benchmarks/tabular.py` — `TabularBenchmark` dataclass, `concrete_strength()`, `auto_mpg()`, `energy_efficiency()` (via sklearn fetch_openml), `load_pmlb()` (optional pmlb dependency), `list_tabular_benchmarks()`
+- `symgene/benchmarks/feynman.py` — `FeynmanBenchmark` dataclass, 20 equations from the Feynman Lectures on Physics (Udrescu & Tegmark 2020), `load_feynman()` with LHS sampling, `list_feynman()`
+
+**v0.2.2 — Multi-objective MGGP**
+- `NSGA2Selection` in `symgene/selection/nsga2.py` — fast non-dominated sort + crowding distance selection operating on accuracy vs. complexity
+- `SymGeneResult.plot_pareto_all()` — grid of Pareto plots across all populations
+- `SymGeneResult.get_solution(population_name, complexity_budget)` — returns best HoF individual within a node-count budget
+
+**v0.3.0 — Surrogate backends**
+- `SurrogateBase` ABC in `symgene/surrogate/base.py` — unified interface (`fit`, `predict`, `optimize` with LHS pipeline)
+- `MLPSurrogate` in `symgene/surrogate/mlp_surrogate.py` — sklearn `MLPRegressor` as surrogate backend
+- `TorchSurrogate` in `symgene/surrogate/torch_surrogate.py` — any `torch.nn.Module` as surrogate (optional dependency)
+- `KerasSurrogate` in `symgene/surrogate/keras_surrogate.py` — any compiled Keras model as surrogate (optional dependency)
+- `SymGeneSurrogate` refactored to inherit from `SurrogateBase`; existing API unchanged
+
+**v0.3.1 — Polish**
+- `SymGeneClassifier` in `symgene/classifier.py` — binary classifier inheriting from `SymGeneRegressor`; adds `predict_proba()`, configurable `threshold`, optional sigmoid, accuracy-based `score()`
+- `Population.clone()` — returns a fresh copy of the population configuration with no trained state
+- `SymGeneEvolver` warm-start — `warm_start=True` parameter skips re-initialization and concatenates history across `fit()` calls
+- `save_result()` / `load_result()` convenience functions in `symgene/__init__.py`
+
+**LLM Phase 4 — Meta-Optimizer**
+- `LLMMetaOptimizer` in `symgene/llm/meta_optimizer.py` — OPRO-style auto-tuning loop; reads a structured Result Card after each MGGP run and suggests improved hyperparameters via LLM, with full history passed to avoid regression; JSON validation and clamping
+
+**LLM — Expression Simplification**
+- `simplify_expression()` in `symgene/llm/simplify.py` — post-evolution LLM simplification of symbolic expressions; fallback with UserWarning on API failure
+
+**Examples**
+- `examples/06_tabular_benchmarks.py` — MGGP vs Ridge on UCI tabular datasets
+- `examples/07_multiobjective_mggp.py` — NSGA-II multi-objective evolution with Pareto front inspection
+- `examples/08_surrogate_comparison.py` — MGGP vs MLP surrogate on Ackley 2D
+
 **AIGuidedEvolver — LLM inside the evolutionary loop**
 - `AIGuidedEvolver` — drop-in replacement for `SymGeneEvolver` that monitors evolution and calls the LLM advisor when configurable trigger conditions are met (`symgene/advisor/guided_evolver.py`)
 - `StagnationTrigger` — fires when best fitness has not improved for `patience` generations

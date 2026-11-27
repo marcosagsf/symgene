@@ -16,5 +16,7 @@ Submodules
    symgene.llm.concept_abstraction
    symgene.llm.context
    symgene.llm.interpret
+   symgene.llm.meta_optimizer
    symgene.llm.primitive_suggest
    symgene.llm.rescue
+   symgene.llm.simplify

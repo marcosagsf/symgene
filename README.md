@@ -18,22 +18,30 @@ ordinary least squares (optionally with a polynomial expansion of the gene outpu
 Every fitted model exports to a SymPy expression, a LaTeX string, or a standalone
 Python callable that carries no runtime dependency on SymGene.
 
-Two entry points cover different needs. `SymGeneRegressor` is a scikit-learn-style
-estimator for single-population regression; `SymGeneEvolver` drives several
-populations at once — independent or cooperating, each on its own target.
+Three entry points cover different needs. `SymGeneRegressor` is a scikit-learn-style
+estimator for single-population regression; `SymGeneClassifier` extends it to binary
+classification; `SymGeneEvolver` drives several populations at once — independent or
+cooperating, each on its own target.
 
 Around that core:
 
-- Selection by tournament, rank, roulette, lexicase, or gene weight.
+- Selection by tournament, rank, roulette, lexicase, gene weight, or NSGA-II.
+  `NSGA2Selection` evolves a Pareto front trading prediction accuracy against
+  expression complexity.
 - Surrogate-assisted optimization: fit an MGGP surrogate, then minimize it with PSO.
+  Interchangeable backends (`SymGeneSurrogate`, `MLPSurrogate`, and optional
+  `TorchSurrogate` / `KerasSurrogate`) share one LHS → fit → PSO pipeline for direct
+  comparison against neural alternatives.
 - Custom primitives, each with an optional SymPy counterpart for exact export.
 - Callbacks for early stopping, logging, and per-generation parameter scheduling.
 - Parallel fitness evaluation across the population via `n_jobs`.
-- A benchmark suite — the Koza and Nguyen symbolic-regression problems and the
-  Forrester, Himmelblau, Ackley, and Schwefel optimization functions.
+- A benchmark suite — the Koza, Nguyen, and Feynman symbolic-regression problems,
+  tabular datasets (UCI / Penn ML Benchmarks), and the Forrester, Himmelblau, Ackley,
+  Schwefel, Rastrigin, Rosenbrock, Branin, and Goldstein-Price optimization functions.
 - Optional LLM assistance (`pip install symgene[llm]`): primitive selection from a
-  plain-language domain description, interpretation of the evolved expression, and
-  Genetic Rescue during evolution.
+  plain-language domain description, interpretation of the evolved expression, Genetic
+  Rescue during evolution, and an OPRO-style `LLMMetaOptimizer` that auto-tunes
+  hyperparameters across runs.
 
 ---
 
@@ -221,8 +229,9 @@ If the LLM API becomes unreachable, a warning is printed and evolution continues
 
 ## Examples
 
-The `examples/` directory contains eight self-contained scripts covering the main use cases.
-Rich visualisations and full execution outputs are available in the companion `notebooks/`.
+The `examples/` directory contains twelve self-contained scripts covering the main use cases.
+Rich visualisations and full execution outputs for the first five examples are available in the
+companion `notebooks/`.
 
 | Script | Benchmark | Key features demonstrated |
 |---|---|---|
@@ -234,6 +243,10 @@ Rich visualisations and full execution outputs are available in the companion `n
 | `06_llm_primitive_selection.py` *(requires `[llm]`)* | Nguyen-10 | `PrimitiveSet.from_description()`, `InsufficientContextError`, LLM vs STANDARD pset comparison |
 | `07_llm_interpret_and_concepts.py` *(requires `[llm]`)* | Forrester 1D | `LLMContext.from_result()`, `ctx.evolve()`, `PopulationResult.interpret()` |
 | `08_llm_genetic_rescue.py` *(requires `[llm]`)* | Dittus-Boelter (heat transfer) | Full LLM pipeline: Phase 1 + Genetic Rescue + Phase 2 |
+| `09_tabular_benchmarks.py` | UCI / PMLB tabular | `TabularBenchmark`, `concrete_strength()`, real-data regression |
+| `10_multiobjective_mggp.py` | Nguyen-7 | `NSGA2Selection`, `pareto_front_`, accuracy vs. complexity trade-off |
+| `11_surrogate_comparison.py` | Ackley 2D | `SymGeneSurrogate` vs. `MLPSurrogate` on the same PSO budget |
+| `12_llm_meta_optimizer.py` *(requires `[llm]`)* | Nguyen-10 | `LLMMetaOptimizer` — OPRO-style hyperparameter tuning across runs |
 
 Run any example after installation:
 
@@ -248,6 +261,7 @@ python examples/01_mggp_forrester_koza.py
 | Class / Function | Description |
 |---|---|
 | `SymGeneRegressor` | High-level sklearn-like regressor for single-population MGGP |
+| `SymGeneClassifier` | MGGP binary classifier (threshold + optional sigmoid) |
 | `SymGeneEvolver` | Low-level driver for multi-population co-evolution |
 | `AIGuidedEvolver` | LLM-guided evolver with triggers for stagnation, diversity, and low performance |
 | `StagnationTrigger` / `DiversityTrigger` / `LowPerformanceTrigger` | Trigger conditions for `AIGuidedEvolver` interventions |
@@ -256,6 +270,8 @@ python examples/01_mggp_forrester_koza.py
 | `PrimitiveSet.from_description()` | Build a primitive set from a domain description via LLM *(requires `[llm]`)* |
 | `FitnessEvaluator` | Combines a metric with optional complexity/diversity penalties |
 | `PSOOptimizer` | Particle Swarm Optimizer for black-box minimization |
+| `NSGA2Selection` | Multi-objective selection (accuracy vs. complexity Pareto front) |
+| `SymGeneSurrogate` / `MLPSurrogate` / `TorchSurrogate` / `KerasSurrogate` | Interchangeable surrogate backends behind a common `SurrogateBase` interface |
 | `SymGeneResult` | Fitted model: `predict()`, `to_sympy()`, `to_latex()`, `to_callable()`, `interpret()` |
 | `EarlyStopping` | Stop evolution when a monitored metric plateaus |
 | `GenerationLogger` | Print generation statistics at a chosen interval |
@@ -271,6 +287,8 @@ python examples/01_mggp_forrester_koza.py
 | `abstract_concepts()` | Extract mathematical patterns from good/bad expressions |
 | `evolve_concepts()` | Refine and extend a concept library using LLM |
 | `rescue_worst()` | Genetic Rescue operator — rehabilitate worst individuals via LLM |
+| `LLMMetaOptimizer` | OPRO-style loop that auto-tunes MGGP hyperparameters across runs |
+| `simplify_expression()` | Simplify an evolved expression via LLM |
 
 ### Primitive presets
 
@@ -285,9 +303,12 @@ python examples/01_mggp_forrester_koza.py
 
 ```python
 from symgene.benchmarks import (
-    forrester_1d, himmelblau_2d, ackley_2d, schwefel_2d,  # optimization
-    koza1, koza2, koza3,                                    # Koza suite
-    nguyen1, nguyen5, nguyen7, nguyen9, nguyen10,           # Nguyen suite
+    forrester_1d, himmelblau_2d, ackley_2d, schwefel_2d,       # optimization
+    rastrigin_2d, rosenbrock_2d, branin_2d, goldstein_price_2d, # more optimization
+    koza1, koza2, koza3,                                        # Koza suite
+    nguyen1, nguyen5, nguyen7, nguyen9, nguyen10,               # Nguyen suite
+    load_feynman, list_feynman,                                 # Feynman equations
+    concrete_strength, auto_mpg, load_pmlb,                     # tabular (UCI / PMLB)
 )
 bench = forrester_1d()
 # bench.fn(x), bench.bounds, bench.x_opt, bench.f_opt, bench.formula, bench.name
