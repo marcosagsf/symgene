@@ -115,11 +115,11 @@ Callbacks implement an `on_generation_end` hook. Built-in callbacks include
 `EarlyStopping` and `GenerationLogger`. Users subclass `Callback` to implement
 custom logic.
 
-Surrogate-assisted optimization pairs MGGP with `PSOOptimizer` through a unified
-`SurrogateBase` interface. Two concrete backends are provided: `SymGeneSurrogate`
-(MGGP) and `MLPSurrogate` (scikit-learn MLP). Both share the same
-LHS-sample → fit → PSO pipeline, enabling direct comparison of an interpretable
-symbolic surrogate against a neural alternative on the same optimization budget.
+Surrogate-assisted optimization pairs MGGP with `PSOOptimizer` through a
+`SurrogateBase` interface. The `SymGeneSurrogate` backend fits an interpretable
+MGGP surface from Latin-hypercube samples and hands it to PSO for minimization,
+replacing repeated evaluations of an expensive objective with evaluations of the
+cheap symbolic surrogate.
 
 Symbolic export is provided through `SymGeneResult.to_sympy()`, `to_latex()`, and
 `to_callable()`. The `to_callable()` method compiles the expression into a standalone
@@ -128,7 +128,7 @@ Python function with no SymGene dependency.
 A benchmark suite covering Koza [@koza1992], Nguyen, Feynman [@udrescu2020], tabular
 datasets (UCI and Penn ML Benchmarks), and multimodal optimization functions
 (Forrester, Himmelblau, Ackley, Schwefel, Rastrigin, Rosenbrock, Branin,
-Goldstein-Price) is included for reproducibility. Eight worked examples and companion
+Goldstein-Price) is included for reproducibility. Seven worked examples and companion
 Jupyter notebooks demonstrate the main library features across regression, surrogate
 optimization, and multi-objective evolution.
 

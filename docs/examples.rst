@@ -40,9 +40,6 @@ Run any script after installation:
    * - `10_multiobjective_mggp.py <https://github.com/marcosagsf/symgene/blob/main/examples/10_multiobjective_mggp.py>`_
      - Nguyen-7
      - ``NSGA2Selection``, accuracy vs. complexity Pareto front
-   * - `11_surrogate_comparison.py <https://github.com/marcosagsf/symgene/blob/main/examples/11_surrogate_comparison.py>`_
-     - Ackley 2D
-     - ``SymGeneSurrogate`` vs. ``MLPSurrogate`` on the same PSO budget
 
 The notebooks are browsable directly on GitHub:
 `notebooks/ <https://github.com/marcosagsf/symgene/tree/main/notebooks>`_.

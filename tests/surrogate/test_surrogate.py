@@ -109,7 +109,7 @@ def test_surrogate_maximize():
 
 
 # ------------------------------------------------------------------
-# Task 7: New tests for SurrogateBase, MLPSurrogate, Torch, Keras
+# SurrogateBase interface
 # ------------------------------------------------------------------
 
 def test_surrogate_base_is_abstract():
@@ -121,42 +121,5 @@ def test_surrogate_base_is_abstract():
 def test_symgene_surrogate_inherits_base():
     s = SymGeneSurrogate(make_regressor(), make_pso())
     assert isinstance(s, SurrogateBase)
-
-
-def test_mlp_surrogate_fit_predict():
-    """MLPSurrogate.fit() + predict() on simple sine data."""
-    from symgene.surrogate.mlp_surrogate import MLPSurrogate
-    rng = np.random.default_rng(42)
-    X = rng.uniform(0, 2 * np.pi, (50, 1))
-    y = np.sin(X.ravel())
-    mlp = MLPSurrogate(optimizer=make_pso(), hidden_layer_sizes=(32, 32),
-                       max_iter=200, seed=42)
-    mlp.fit(X, y)
-    preds = mlp.predict(X)
-    assert preds.shape == (50,)
-    # Should have reasonable correlation with sine
-    assert np.corrcoef(preds, y)[0, 1] > 0.5
-
-
-def test_mlp_surrogate_predict_before_fit_raises():
-    from symgene.surrogate.mlp_surrogate import MLPSurrogate
-    mlp = MLPSurrogate(optimizer=make_pso())
-    with pytest.raises(RuntimeError):
-        mlp.predict(np.array([[1.0]]))
-
-
-def test_mlp_surrogate_inherits_base():
-    from symgene.surrogate.mlp_surrogate import MLPSurrogate
-    mlp = MLPSurrogate(optimizer=make_pso())
-    assert isinstance(mlp, SurrogateBase)
-
-
-def test_mlp_surrogate_optimize_returns_surrogate_result():
-    from symgene.surrogate.mlp_surrogate import MLPSurrogate
-    mlp = MLPSurrogate(optimizer=make_pso(), n_samples=20, seed=0)
-    result = mlp.optimize(sphere, bounds=[(-2.0, 2.0), (-2.0, 2.0)])
-    assert isinstance(result, SurrogateResult)
-    assert result.x_best.shape == (2,)
-    assert isinstance(result.f_true, float)
 
 

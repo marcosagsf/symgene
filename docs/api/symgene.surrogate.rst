@@ -14,4 +14,3 @@ Submodules
 
    symgene.surrogate.base
    symgene.surrogate.mggp_surrogate
-   symgene.surrogate.mlp_surrogate

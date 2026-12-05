@@ -74,6 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - All LLM/generative-AI features — `symgene.llm` (client, primitive suggestion, interpretation, concept abstraction, Genetic Rescue, meta-optimizer, simplification) and `symgene.advisor` (`AIGuidedEvolver` and triggers), the `SymGeneEvolver` `llm_*` parameters, `PrimitiveSet.from_description()`, `SymGeneResult.interpret()`, and the `[llm]` optional dependency. These were out of scope for the JOSS release and are preserved on the `experimental/llm` branch (tag `pre-llm-removal`).
 - Lean-core cleanup: removed features not exercised by any example — `SymGeneClassifier`, the `TorchSurrogate` / `KerasSurrogate` backends, `LexicaseSelection`, and the `ParameterScheduler` / `ReduceOnPlateau` callbacks. The surrogate layer keeps `SymGeneSurrogate` and `MLPSurrogate`.
+- Neural surrogate backend `MLPSurrogate` (`symgene/surrogate/mlp_surrogate.py`), its tests, the `11_surrogate_comparison.py` example, and its API doc page — the GP core is prioritized for the JOSS release; neural surrogates are deferred to the post-JOSS v1.0.0 line. The surrogate layer now keeps only `SymGeneSurrogate` (MGGP) behind `SurrogateBase`.
 
 ---
 
