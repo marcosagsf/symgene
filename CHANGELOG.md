@@ -71,6 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `to_sympy()` now returns the full fitted model as a single SymPy expression (use `gene_sympy()` for the per-gene list).
 
+### Security
+- Documented that `.sgr`/`.sgk` files are loaded via `pickle`/`dill` and can execute arbitrary code — added warnings to `SymGeneResult.load()`, `SymGeneEvolver.resume()`, and `io.checkpoint.load_checkpoint()`, a Security section in the README, and a `SECURITY.md` with a private vulnerability-reporting channel.
+
 ### Removed
 - All LLM/generative-AI features — `symgene.llm` (client, primitive suggestion, interpretation, concept abstraction, Genetic Rescue, meta-optimizer, simplification) and `symgene.advisor` (`AIGuidedEvolver` and triggers), the `SymGeneEvolver` `llm_*` parameters, `PrimitiveSet.from_description()`, `SymGeneResult.interpret()`, and the `[llm]` optional dependency. These were out of scope for the JOSS release and are preserved on the `experimental/llm` branch (tag `pre-llm-removal`).
 - Lean-core cleanup: removed features not exercised by any example — `SymGeneClassifier`, the `TorchSurrogate` / `KerasSurrogate` backends, `LexicaseSelection`, and the `ParameterScheduler` / `ReduceOnPlateau` callbacks. The surrogate layer keeps `SymGeneSurrogate` and `MLPSurrogate`.

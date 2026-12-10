@@ -15,6 +15,14 @@ def save_checkpoint(evolver, gen: int) -> str:
 
 
 def load_checkpoint(path: str):
+    """Load an evolver checkpoint written by :func:`save_checkpoint`.
+
+    Warning
+    -------
+    Checkpoints are deserialized with :mod:`pickle`/:mod:`dill`, which can
+    execute arbitrary code while unpickling. **Only load ``.sgk`` files you
+    created or that come from a trusted source.**
+    """
     try:
         import dill as pkl
     except ImportError:

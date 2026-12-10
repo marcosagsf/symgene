@@ -388,6 +388,13 @@ class SymGeneEvolver:
         -------
         SymGeneEvolver
             Deserialized evolver instance.
+
+        Warning
+        -------
+        Checkpoints are serialized with :mod:`pickle`/:mod:`dill`, which can
+        execute arbitrary code while unpickling. **Only resume from ``.sgk``
+        files you created or that come from a trusted source** — never load a
+        checkpoint received from an untrusted third party.
         """
         try:
             import dill as _pickle

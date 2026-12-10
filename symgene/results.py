@@ -563,6 +563,13 @@ class SymGeneResult(dict):
         -------
         SymGeneResult
             Loaded result object.
+
+        Warning
+        -------
+        This uses :mod:`pickle`/:mod:`dill` under the hood, which can execute
+        arbitrary code while unpickling. **Only load ``.sgr`` files from a
+        source you trust** — never load a file received from an untrusted or
+        unauthenticated third party.
         """
         with open(os.path.join(path, "result.sgr"), "rb") as f:
             return pickle.load(f)

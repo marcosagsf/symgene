@@ -234,6 +234,16 @@ pytest tests/ -v --cov=symgene
 
 ---
 
+## Security
+
+Saved results (`.sgr`) and checkpoints (`.sgk`) are serialized with
+`pickle`/`dill`, so **loading a file can execute arbitrary code**. Only load
+model or checkpoint files you created yourself or that come from a source you
+fully trust. See [SECURITY.md](SECURITY.md) for details and how to report a
+vulnerability.
+
+---
+
 ## License
 
 This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
