@@ -70,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `to_sympy()` now returns the full fitted model as a single SymPy expression (use `gene_sympy()` for the per-gene list).
+- Split the 568-line `symgene/results.py` into a cohesive `symgene/results/` package — `symbolic` (SymPy/LaTeX export), `plotting` (matplotlib diagnostics), `population_result` (the `PopulationResult` container), and `collection` (`SymGeneResult` + (de)serialization). Public imports (`from symgene.results import PopulationResult, SymGeneResult`, `from symgene import SymGeneResult`) are unchanged. New tests for the plotting and export branches lift the package from 61% to ~90% coverage (project total 89% → 94%).
 
 ### Security
 - Documented that `.sgr`/`.sgk` files are loaded via `pickle`/`dill` and can execute arbitrary code — added warnings to `SymGeneResult.load()`, `SymGeneEvolver.resume()`, and `io.checkpoint.load_checkpoint()`, a Security section in the README, and a `SECURITY.md` with a private vulnerability-reporting channel.
