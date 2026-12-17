@@ -79,8 +79,10 @@ Cov: line coverage from the baseline run.
 `symgene/io/serialization.py` and again, byte-for-byte equivalent, in
 `symgene/__init__.py`. Two sources of truth for the same public helper is a
 maintenance hazard. Decision: keep `symgene.io.serialization` as the single
-implementation and have `symgene/__init__.py` re-export it. Executed in the
-17-dec prune.
+implementation and have `symgene/__init__.py` re-export it.
+**Done (17-dec prune):** `symgene/__init__.py` now does
+`from symgene.io.serialization import save_result, load_result`; the duplicate
+definitions were removed.
 
 ### KEEP (deferred) — `SurrogateBase` ABC
 The 08-dec task flagged this as possible YAGNI (one concrete implementation,

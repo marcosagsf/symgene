@@ -5,15 +5,11 @@ from symgene.population import Population
 from symgene.evolver import SymGeneEvolver
 from symgene.regressor import SymGeneRegressor
 from symgene.results import SymGeneResult
-
-def save_result(result: SymGeneResult, path: str) -> None:
-    """Serialize a SymGeneResult to disk. Convenience wrapper for result.save()."""
-    result.save(path)
-
-def load_result(path: str) -> SymGeneResult:
-    """Deserialize a SymGeneResult from disk. Convenience wrapper for SymGeneResult.load()."""
-    return SymGeneResult.load(path)
 from symgene.fitness import FitnessEvaluator
+
+# Single source of truth for these helpers lives in symgene.io.serialization;
+# re-exported here for the convenient top-level `from symgene import ...`.
+from symgene.io.serialization import save_result, load_result
 
 __all__ = [
     "PrimitiveSet",
